@@ -1,0 +1,22 @@
+# Datos pesados y modelos entrenados
+dataset/
+ia_models/
+
+# Entorno
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Base de datos local
+db.sqlite3
+
+# Config editor
+.vscode/
+
+# Archivos de entorno
+.env
+
+# Static/media generados
+staticfiles/
+media/

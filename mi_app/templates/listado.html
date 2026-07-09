@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Catálogo de Especies — Identificador{% endblock %}
+
+{% block extra_style %}
+    main { max-width: 1100px; }
+    .encabezado { text-align: center; margin-bottom: 30px; }
+    .encabezado h1 { margin-bottom: 6px; }
+
+    /* Filters Section */
+    .filtros {
+        background: var(--bg-panel);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-glass);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow-glow);
+    }
+    .filtros-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+    }
+    .filtros label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+    }
+    .filtros input[type="text"], .filtros select {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-glass);
+        font-size: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        color: #fff;
+        font-family: var(--font-outfit);
+        outline: none;
+        transition: all 0.3s;
+    }
+    .filtros input[type="text"]:focus, .filtros select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+        background: rgba(255, 255, 255, 0.06);
+    }
+    .filtros select option {
+        background: #0d1612;
+        color: #fff;
+    }
+    .filtros-acciones {
+        margin-top: 20px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--border-glass);
+        padding-top: 18px;
+    }
+
+    .contador { 
+        color: var(--text-muted); 
+        font-size: 14px; 
+        margin-bottom: 18px; 
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .contador-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--primary);
+        border-radius: 50%;
+        box-shadow: 0 0 8px var(--primary);
+    }
+
+    /* Cards Grid */
+    .tarjetas {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    .tarjeta {
+        background: rgba(10, 20, 15, 0.55);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-glass);
+        padding: 22px;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Left highlight indicator based on danger level */
+    .tarjeta::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        transition: all 0.3s;
+    }
+    
+    .tarjeta-peligro-nula::before, .tarjeta-peligro-baja::before { background-color: var(--safe); }
+    .tarjeta-peligro-moderada::before { background-color: var(--warning); }
+    .tarjeta-peligro-alta::before { background-color: var(--danger); }
+
+    /* Hover effects */
+    .tarjeta:hover { 
+        transform: translateY(-4px); 
+        background: rgba(16, 28, 22, 0.75);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    
+    .tarjeta-peligro-nula:hover, .tarjeta-peligro-baja:hover {
+        border-color: rgba(52, 211, 153, 0.4);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 15px rgba(52, 211, 153, 0.1);
+    }
+    .tarjeta-peligro-moderada:hover {
+        border-color: rgba(251, 191, 36, 0.4);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 15px rgba(251, 191, 36, 0.1);
+    }
+    .tarjeta-peligro-alta:hover {
+        border-color: rgba(248, 113, 113, 0.4);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 15px rgba(248, 113, 113, 0.1);
+    }
+
+    .tarjeta h3 { 
+        margin: 0; 
+        font-size: 19px; 
+        font-weight: 700;
+        color: #fff; 
+        letter-spacing: -0.3px;
+    }
+    .tarjeta .cientifico { 
+        font-style: italic; 
+        color: var(--primary-light); 
+        font-size: 13.5px; 
+        margin: -8px 0 2px 0;
+        font-weight: 500;
+    }
+    .tarjeta .venenosa-tag { 
+        align-self: flex-start; 
+        margin-bottom: 4px;
+        padding: 5px 10px;
+        font-size: 11px;
+    }
+    .tarjeta .detalle-mini { 
+        font-size: 13px; 
+        color: var(--text-main); 
+        line-height: 1.4;
+    }
+    .tarjeta .detalle-mini strong { 
+        color: var(--text-muted); 
+        font-weight: 600; 
+    }
+
+    .sin-resultados {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--text-muted);
+        background: var(--bg-panel);
+        border: 1px solid var(--border-glass);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-glow);
+    }
+
+    @media (max-width: 600px) {
+        .filtros-grid { grid-template-columns: 1fr; }
+        .tarjetas { grid-template-columns: 1fr; }
+    }
+{% endblock %}
+
+{% block content %}
+    <div class="encabezado">
+        <h1>Catálogo de Especies</h1>
+        <p class="subtitle">Busca por nombre, color, patrón o nivel de peligrosidad.</p>
+    </div>
+
+    <form method="GET" class="filtros">
+        <div class="filtros-grid">
+            <div>
+                <label for="q">Buscar por nombre</label>
+                <input type="text" id="q" name="q" value="{{ filtros.q }}" placeholder="Ej. cascabel, coral...">
+            </div>
+            <div>
+                <label for="color">Color</label>
+                <select id="color" name="color">
+                    <option value="">Cualquiera</option>
+                    {% for c in colores_disponibles %}
+                        <option value="{{ c }}" {% if filtros.color == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="patron">Patrón</label>
+                <select id="patron" name="patron">
+                    <option value="">Cualquiera</option>
+                    {% for p in patrones_disponibles %}
+                        <option value="{{ p }}" {% if filtros.patron == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="peligrosidad">Peligrosidad</label>
+                <select id="peligrosidad" name="peligrosidad">
+                    <option value="">Cualquiera</option>
+                    {% for valor, etiqueta in niveles_peligrosidad %}
+                        <option value="{{ valor }}" {% if filtros.peligrosidad == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="venenosa">Venenosidad</label>
+                <select id="venenosa" name="venenosa">
+                    <option value="">Cualquiera</option>
+                    <option value="si" {% if filtros.venenosa == "si" %}selected{% endif %}>Venenosa</option>
+                    <option value="no" {% if filtros.venenosa == "no" %}selected{% endif %}>No venenosa</option>
+                </select>
+            </div>
+        </div>
+        <div class="filtros-acciones">
+            <button type="submit" class="btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                Filtrar catálogo
+            </button>
+            <a href="{% url 'listado_especies' %}" class="btn btn-secundario">
+                Limpiar filtros
+            </a>
+        </div>
+    </form>
+
+    <p class="contador">
+        <span class="contador-dot"></span>
+        {{ especies|length }} especie{{ especies|length|pluralize:"s" }} encontrada{{ especies|length|pluralize:"s" }}
+    </p>
+
+    {% if especies %}
+        <div class="tarjetas">
+            {% for especie in especies %}
+                <a href="{% url 'ficha_detalle' especie.id_clase %}" class="tarjeta tarjeta-peligro-{{ especie.nivel_peligrosidad|lower }}">
+                    <h3>{{ especie.nombre_comun }}</h3>
+                    <p class="cientifico">{{ especie.nombre_cientifico }}</p>
+                    
+                    {% if especie.es_venenosa %}
+                        <div class="venenosa-tag tag-danger">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            Venenosa
+                        </div>
+                    {% else %}
+                        <div class="venenosa-tag tag-safe">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            No venenosa
+                        </div>
+                    {% endif %}
+                    
+                    <p class="detalle-mini"><strong>Colores:</strong> {{ especie.colores_principales }}</p>
+                    <p class="detalle-mini"><strong>Patrón:</strong> {{ especie.patron_manchas }}</p>
+                    <p class="detalle-mini"><strong>Peligrosidad:</strong> {{ especie.nivel_peligrosidad }}</p>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="sin-resultados">
+            No se encontraron especies con esos filtros. Intenta ajustar la búsqueda.
+        </div>
+    {% endif %}
+{% endblock %}

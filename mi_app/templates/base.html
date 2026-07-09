@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>{% block title %}SnakeShot{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette - Volcano Orange & Obsidian Black */
+            --bg-jungle: #080605;
+            --bg-panel: rgba(24, 18, 14, 0.65);
+            --bg-panel-hover: rgba(36, 26, 20, 0.75);
+            --border-glass: rgba(251, 146, 60, 0.15);
+            --border-glass-hover: rgba(251, 146, 60, 0.35);
+            
+            --primary: #f97316; /* Orange */
+            --primary-glow: rgba(249, 115, 22, 0.35);
+            --primary-light: #fb923c;
+            --primary-dark: #c2410c;
+            
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --text-dark: #0f0b08;
+            
+            /* Semantics */
+            --danger: #f87171;
+            --danger-glow: rgba(248, 113, 113, 0.4);
+            --danger-bg: rgba(127, 29, 29, 0.4);
+            --danger-border: rgba(248, 113, 113, 0.3);
+            
+            --warning: #fbbf24;
+            --warning-glow: rgba(251, 191, 36, 0.35);
+            --warning-bg: rgba(120, 53, 4, 0.4);
+            --warning-border: rgba(251, 191, 36, 0.3);
+            
+            --safe: #34d399;
+            --safe-glow: rgba(52, 211, 153, 0.35);
+            --safe-bg: rgba(6, 95, 70, 0.4);
+            --safe-border: rgba(52, 211, 153, 0.3);
+            
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            --shadow-primary: 0 0 25px rgba(249, 115, 22, 0.25);
+            
+            --font-outfit: 'Outfit', sans-serif;
+
+            /* Translucency values for layouts */
+            --primary-trans-02: rgba(249, 115, 22, 0.02);
+            --primary-trans-04: rgba(249, 115, 22, 0.04);
+            --primary-trans-10: rgba(249, 115, 22, 0.1);
+            --primary-trans-15: rgba(249, 115, 22, 0.15);
+            --primary-trans-25: rgba(249, 115, 22, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-outfit);
+            background-color: var(--bg-jungle);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(249, 115, 22, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(194, 65, 12, 0.07) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-jungle);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-dark);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            background: rgba(12, 9, 8, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar .brand {
+            font-weight: 800;
+            font-size: 22px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            fill: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        .navbar nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .navbar nav a {
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar nav a:hover {
+            color: #fff;
+            background: var(--primary-trans-10);
+        }
+
+        .navbar nav a.activo {
+            color: #fff;
+            background: var(--primary-trans-15);
+            border: 1px solid var(--border-glass-hover);
+            box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+        }
+
+        .navbar nav a.activo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 2px;
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        main {
+            padding: 40px 20px 80px;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* --- Global Glass Container --- */
+        .container {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-glow);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .container:hover {
+            border-color: var(--border-glass-hover);
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 32px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: -0.8px;
+            background: linear-gradient(135deg, #fff 40%, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+            font-family: var(--font-outfit);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35), var(--shadow-primary);
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: rgba(249, 115, 22, 0.2);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: transparent;
+        }
+
+        .btn-secundario {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border-glass);
+            box-shadow: none;
+        }
+
+        .btn-secundario:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--border-glass-hover);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* --- Alerts --- */
+        .alert-error, .alert-note, .alert-warning {
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            margin-top: 24px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid transparent;
+        }
+
+        .alert-error {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger-border);
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.1);
+        }
+
+        .alert-note {
+            background-color: var(--safe-bg);
+            color: var(--safe);
+            border-color: var(--safe-border);
+            box-shadow: 0 4px 20px rgba(52, 211, 153, 0.1);
+        }
+
+        .alert-warning {
+            background-color: var(--warning-bg);
+            color: var(--warning);
+            border-color: var(--warning-border);
+            box-shadow: 0 4px 20px rgba(251, 191, 36, 0.1);
+        }
+        
+        .alert-warning strong {
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .alert-warning ul {
+            padding-left: 20px;
+            margin-top: 4px;
+        }
+        
+        .alert-warning li {
+            margin-bottom: 4px;
+        }
+
+        /* --- Snake Result Card --- */
+        .ficha-serpiente {
+            margin-top: 35px;
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background: rgba(16, 12, 10, 0.85);
+            box-shadow: var(--shadow-glow);
+            transition: all 0.3s;
+        }
+
+        .ficha-serpiente:hover {
+            border-color: var(--border-glass-hover);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), var(--shadow-primary);
+        }
+
+        .ficha-header {
+            background: linear-gradient(135deg, var(--primary-dark), rgba(30, 16, 8, 0.9));
+            border-bottom: 1px solid var(--border-glass);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .ficha-header h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .ficha-header span {
+            font-style: italic;
+            color: var(--primary-light);
+            font-weight: 500;
+            display: block;
+            margin-top: 6px;
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .ficha-body {
+            padding: 30px;
+        }
+
+        .venenosa-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-weight: 700;
+            border-radius: 30px;
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .tag-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger-border);
+            box-shadow: 0 0 15px rgba(248, 113, 113, 0.15);
+        }
+
+        .tag-safe {
+            background-color: var(--safe-bg);
+            color: var(--safe);
+            border-color: var(--safe-border);
+            box-shadow: 0 0 15px rgba(52, 211, 153, 0.15);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-glass);
+            transition: all 0.3s;
+        }
+
+        .info-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-glass-hover);
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        
+        .info-item span {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .section-details {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .section-details h4 {
+            margin: 0 0 8px 0;
+            color: var(--primary-light);
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-details p {
+            margin: 0;
+            font-size: 14.5px;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+            main {
+                padding: 20px 12px 60px;
+            }
+            .container {
+                padding: 24px 20px;
+                border-radius: var(--radius-md);
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        {% block extra_style %}{% endblock %}
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand">
+            <!-- Modern Snake + Camera Aperture Hybrid SVG Logo -->
+            <svg class="brand-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M12 2a10 10 0 0 1 10 10c0 2.2-.7 4.2-1.9 5.8l-1.5-1.5a8 8 0 0 0 1.4-4.3c0-4.4-3.6-8-8-8a8 8 0 0 0-5.8 2.5l-1.5-1.5A9.9 9.9 0 0 1 12 2z" />
+                <path d="M12 6a6 6 0 0 0-6 6c0 1.6.6 3.1 1.7 4.2l-1.4 1.4A7.9 7.9 0 0 1 4 12c0-4.4 3.6-8 8-8V6z" fill="var(--primary)"/>
+                <path d="M12 8a4 4 0 0 1 4 4c0 1-.4 2-1.1 2.8l-1.4-1.4c.3-.4.5-.9.5-1.4c0-1.7-1.3-3-3-3v-1z" fill="var(--primary-light)"/>
+                <circle cx="12" cy="12" r="1.5" fill="#fff" />
+            </svg>
+            <span>SnakeShot</span>
+        </div>
+        <nav>
+            <a href="{% url 'escaner_web' %}" class="{% if request.resolver_match.url_name == 'escaner_web' %}activo{% endif %}">
+                <!-- Camera Icon -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                Escanear
+            </a>
+            <a href="{% url 'listado_especies' %}" class="{% if request.resolver_match.url_name == 'listado_especies' or request.resolver_match.url_name == 'ficha_detalle' %}activo{% endif %}">
+                <!-- Book/Catalog Icon -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                Catálogo
+            </a>
+        </nav>
+    </div>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

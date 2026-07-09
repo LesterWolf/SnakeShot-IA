@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+{% block title %}Escanear Especie — SnakeShot{% endblock %}
+
+{% block extra_style %}
+    .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 6px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-glass);
+    }
+    .tab-btn {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-muted);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .tab-btn:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.02);
+    }
+    .tab-btn.tab-activo {
+        background: var(--primary-trans-15);
+        color: #fff;
+        border-color: var(--border-glass-hover);
+        box-shadow: 0 4px 15px rgba(249, 115, 22, 0.15);
+    }
+    .panel {
+        border: 2px dashed var(--primary-trans-25);
+        border-radius: var(--radius-md);
+        background: var(--primary-trans-02);
+        padding: 30px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .panel:hover {
+        border-color: var(--primary);
+        background: var(--primary-trans-04);
+        box-shadow: var(--shadow-primary);
+    }
+    .dropzone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        cursor: pointer;
+        text-align: center;
+        min-height: 200px;
+    }
+    .dropzone-icon {
+        width: 60px;
+        height: 60px;
+        fill: var(--primary-light);
+        filter: drop-shadow(0 0 8px var(--primary-glow));
+        transition: transform 0.3s ease;
+    }
+    .dropzone:hover .dropzone-icon {
+        transform: translateY(-5px) scale(1.05);
+    }
+    .dropzone strong {
+        font-size: 16px;
+        color: #fff;
+    }
+    .dropzone span {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+    #nombre-archivo {
+        font-size: 13px;
+        font-family: monospace;
+        color: var(--primary-light);
+        background: var(--primary-trans-10);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        margin-top: 5px;
+        max-width: 90%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: none;
+    }
+    .preview-img {
+        max-width: 100%;
+        max-height: 280px;
+        border-radius: var(--radius-md);
+        margin-top: 15px;
+        border: 2px solid var(--border-glass-hover);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        display: none;
+        object-fit: cover;
+    }
+    .camara-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+    }
+    
+    /* Viewfinder frame for camera */
+    .video-container {
+        width: 100%;
+        position: relative;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 1px solid var(--border-glass-hover);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+    .video-container::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 30px;
+        height: 30px;
+        border-top: 3px solid var(--primary);
+        border-left: 3px solid var(--primary);
+        z-index: 10;
+        pointer-events: none;
+    }
+    .video-container::after {
+        content: '';
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 30px;
+        height: 30px;
+        border-top: 3px solid var(--primary);
+        border-right: 3px solid var(--primary);
+        z-index: 10;
+        pointer-events: none;
+    }
+    .reticle-bottom-left {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        width: 30px;
+        height: 30px;
+        border-bottom: 3px solid var(--primary);
+        border-left: 3px solid var(--primary);
+        z-index: 10;
+        pointer-events: none;
+    }
+    .reticle-bottom-right {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 30px;
+        height: 30px;
+        border-bottom: 3px solid var(--primary);
+        border-right: 3px solid var(--primary);
+        z-index: 10;
+        pointer-events: none;
+    }
+    
+    #video-preview {
+        width: 100%;
+        height: 340px;
+        background: #000;
+        object-fit: cover;
+        display: block;
+    }
+    .camara-controles {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+    }
+    .camara-controles .btn { flex: 1; }
+    .form-acciones { margin-top: 24px; }
+    .form-acciones .btn { width: 100%; }
+
+    /* Confidence visual bar */
+    .confidence-wrapper {
+        margin-top: 8px;
+    }
+    .confidence-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+    .confidence-bar {
+        background: rgba(255,255,255,0.05);
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .confidence-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        border-radius: 4px;
+        box-shadow: 0 0 10px var(--primary-glow);
+    }
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>Identificación de Serpientes</h1>
+        <p class="subtitle">Sube una fotografía o usa la cámara para analizar el espécimen mediante visión artificial.</p>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn tab-activo" id="tab-upload">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15v3.8a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2V15"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Subir foto
+            </button>
+            <button type="button" class="tab-btn" id="tab-camera">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                Usar cámara
+            </button>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="form-escaner">
+            {% csrf_token %}
+            <input type="file" name="foto" id="input-foto" accept="image/*" hidden required>
+
+            <div class="panel" id="panel-upload">
+                <div class="dropzone" id="dropzone">
+                    <!-- Custom upload SVG -->
+                    <svg class="dropzone-icon" viewBox="0 0 24 24">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                    </svg>
+                    <strong>Toca para elegir una imagen</strong>
+                    <span>Formatos soportados: JPG, PNG, WEBP</span>
+                    <span id="nombre-archivo">Ningún archivo seleccionado</span>
+                    <img id="preview-upload" class="preview-img" alt="Vista previa">
+                </div>
+            </div>
+
+            <div class="panel" id="panel-camera" hidden>
+                <div class="camara-wrap">
+                    <div class="video-container">
+                        <video id="video-preview" autoplay playsinline muted></video>
+                        <div class="reticle-bottom-left"></div>
+                        <div class="reticle-bottom-right"></div>
+                    </div>
+                    <canvas id="canvas-captura" hidden></canvas>
+                    <img id="preview-camera" class="preview-img" alt="Foto capturada">
+                    <p id="camara-error" class="alert-error" hidden></p>
+                    <div class="camara-controles">
+                        <button type="button" class="btn btn-secundario" id="btn-recapturar" hidden>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            Volver a tomar
+                        </button>
+                        <button type="button" class="btn" id="btn-capturar">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                            Capturar foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-acciones">
+                <button type="submit" class="btn" id="btn-analizar" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Analizar imagen
+                </button>
+            </div>
+        </form>
+
+        {% if error %}
+            <div class="alert-error">
+                <strong>Error al procesar:</strong>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+
+        {% if no_reconocida %}
+            <div class="alert-warning">
+                <strong>🔍 Imagen no reconocida o poco clara</strong>
+                <span>No pudimos identificar una especie con suficiente confianza (Confianza del modelo: {{ modelo_confianza }}).</span>
+                <p style="margin-top: 8px;">Esto puede pasar si la foto no muestra una serpiente, o si:</p>
+                <ul>
+                    <li>La imagen está borrosa o con poca luz</li>
+                    <li>La serpiente aparece muy pequeña o muy lejos</li>
+                    <li>Hay muchos objetos u otro fondo distrayendo el encuadre</li>
+                </ul>
+                <p style="margin-top: 8px;">Intenta tomar otra foto más cercana, enfocada y con buena iluminación.</p>
+            </div>
+        {% endif %}
+
+        {% if nota %}
+            <div class="alert-note">
+                <strong>Resultado de la IA:</strong>
+                <span>{{ nota }}</span>
+            </div>
+        {% endif %}
+
+        {% if especie %}
+            <div class="ficha-serpiente">
+                <div class="ficha-header">
+                    <h2>{{ especie.nombre_comun }}</h2>
+                    <span>{{ especie.nombre_cientifico }}</span>
+                </div>
+                <div class="ficha-body">
+                    {% if especie.es_venenosa %}
+                        <div class="venenosa-tag tag-danger">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            Es Venenosa
+                        </div>
+                    {% else %}
+                        <div class="venenosa-tag tag-safe">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            No es Venenosa
+                        </div>
+                    {% endif %}
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Confianza IA</strong>
+                            <span>{{ modelo_confianza }}</span>
+                            <div class="confidence-wrapper">
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: {{ modelo_confianza }};"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <strong>Peligrosidad</strong>
+                            <span>{{ especie.nivel_peligrosidad }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Colores principales</strong>
+                            <span>{{ especie.colores_principales }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Patrón</strong>
+                            <span>{{ especie.patron_manchas }}</span>
+                        </div>
+                    </div>
+
+                    <div class="section-details">
+                        <h4>Rango Geográfico</h4>
+                        <p>{{ especie.rango_geografico }}</p>
+                    </div>
+                    <div class="section-details">
+                        <h4>Recomendaciones de Seguridad</h4>
+                        <p>{{ especie.recomendaciones_seguridad }}</p>
+                    </div>
+                    <div class="section-details">
+                        <h4>Síntomas de Mordedura</h4>
+                        <p>{{ especie.sintomas_mordedura }}</p>
+                    </div>
+
+                    <div class="section-details" style="text-align: center; border-top: none; padding-top: 10px;">
+                        <a class="btn btn-secundario" style="margin-top: 10px;" href="{% url 'ficha_detalle' especie.id_clase %}">
+                            Ver ficha completa
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const tabUpload = document.getElementById('tab-upload');
+    const tabCamera = document.getElementById('tab-camera');
+    const panelUpload = document.getElementById('panel-upload');
+    const panelCamera = document.getElementById('panel-camera');
+    const dropzone = document.getElementById('dropzone');
+    const inputFoto = document.getElementById('input-foto');
+    const nombreArchivo = document.getElementById('nombre-archivo');
+    const previewUpload = document.getElementById('preview-upload');
+    const previewCamera = document.getElementById('preview-camera');
+    const btnAnalizar = document.getElementById('btn-analizar');
+    const video = document.getElementById('video-preview');
+    const canvas = document.getElementById('canvas-captura');
+    const btnCapturar = document.getElementById('btn-capturar');
+    const btnRecapturar = document.getElementById('btn-recapturar');
+    const camaraError = document.getElementById('camara-error');
+    let stream = null;
+
+    function activarTab(modo) {
+        const esUpload = modo === 'upload';
+        tabUpload.classList.toggle('tab-activo', esUpload);
+        tabCamera.classList.toggle('tab-activo', !esUpload);
+        panelUpload.hidden = !esUpload;
+        panelCamera.hidden = esUpload;
+        if (esUpload) {
+            detenerCamara();
+        } else {
+            iniciarCamara();
+        }
+    }
+
+    async function iniciarCamara() {
+        camaraError.hidden = true;
+        previewCamera.style.display = 'none';
+        video.style.display = 'block';
+        btnCapturar.hidden = false;
+        btnRecapturar.hidden = true;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' },
+                audio: false
+            });
+            video.srcObject = stream;
+        } catch (err) {
+            camaraError.textContent = 'No se pudo acceder a la cámara (' + err.message + '). Verifica los permisos del navegador.';
+            camaraError.hidden = false;
+        }
+    }
+
+    function detenerCamara() {
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+        }
+    }
+
+    // --- Subida de archivo ---
+    dropzone.addEventListener('click', () => inputFoto.click());
+    inputFoto.addEventListener('change', () => {
+        const archivo = inputFoto.files[0];
+        if (archivo) {
+            nombreArchivo.textContent = archivo.name;
+            nombreArchivo.style.display = 'inline-block';
+            previewUpload.src = URL.createObjectURL(archivo);
+            previewUpload.style.display = 'block';
+            btnAnalizar.disabled = false;
+        }
+    });
+
+    // --- Captura por cámara ---
+    btnCapturar.addEventListener('click', () => {
+        if (!video.videoWidth) return;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+            const archivo = new File([blob], 'captura.jpg', { type: 'image/jpeg' });
+            const dt = new DataTransfer();
+            dt.items.add(archivo);
+            inputFoto.files = dt.files;
+
+            previewCamera.src = URL.createObjectURL(blob);
+            previewCamera.style.display = 'block';
+            video.style.display = 'none';
+            btnCapturar.hidden = true;
+            btnRecapturar.hidden = false;
+            btnAnalizar.disabled = false;
+            detenerCamara();
+        }, 'image/jpeg', 0.92);
+    });
+
+    btnRecapturar.addEventListener('click', () => {
+        btnAnalizar.disabled = true;
+        iniciarCamara();
+    });
+
+    tabUpload.addEventListener('click', () => activarTab('upload'));
+    tabCamera.addEventListener('click', () => activarTab('camera'));
+
+    window.addEventListener('beforeunload', detenerCamara);
+})();
+</script>
+{% endblock %}

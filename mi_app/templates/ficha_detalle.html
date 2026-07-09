@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ especie.nombre_comun }} — Ficha Científica{% endblock %}
+
+{% block extra_style %}
+    .volver { 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 6px;
+        margin-bottom: 20px; 
+        color: var(--text-muted); 
+        text-decoration: none; 
+        font-size: 14.5px; 
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .volver:hover { 
+        color: var(--primary-light); 
+        transform: translateX(-3px);
+    }
+    .ficha-serpiente { 
+        margin-top: 0; 
+    }
+    
+    /* Specific styling for the detail view header */
+    .ficha-header-detalle {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(10, 20, 15, 0.9));
+        border-bottom: 1px solid var(--border-glass);
+        padding: 35px 30px;
+        text-align: center;
+        position: relative;
+    }
+    .ficha-header-detalle h2 {
+        font-size: 30px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.5px;
+    }
+    .ficha-header-detalle span {
+        font-style: italic;
+        color: var(--primary-light);
+        font-size: 17px;
+        font-weight: 500;
+    }
+
+    /* Style for sections with custom SVG markers */
+    .detail-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    .detail-section-icon {
+        width: 18px;
+        height: 18px;
+        stroke: var(--primary-light);
+        fill: none;
+    }
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'listado_especies' %}" class="volver">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Volver al catálogo
+    </a>
+
+    <div class="ficha-serpiente">
+        <div class="ficha-header-detalle">
+            <h2>{{ especie.nombre_comun }}</h2>
+            <span>{{ especie.nombre_cientifico }}</span>
+        </div>
+        <div class="ficha-body">
+            {% if especie.es_venenosa %}
+                <div class="venenosa-tag tag-danger">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    Especie Venenosa
+                </div>
+            {% else %}
+                <div class="venenosa-tag tag-safe">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Especie No Venenosa
+                </div>
+            {% endif %}
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Nivel de Peligrosidad</strong>
+                    <span>{{ especie.nivel_peligrosidad }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Tipo de escama</strong>
+                    <span>{{ especie.tipo_escama }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Colores principales</strong>
+                    <span>{{ especie.colores_principales }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Patrón visual</strong>
+                    <span>{{ especie.patron_manchas }}</span>
+                </div>
+            </div>
+
+            <div class="section-details">
+                <div class="detail-section-title">
+                    <!-- Compass / Map icon -->
+                    <svg class="detail-section-icon" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+                    <h4>Rango Geográfico</h4>
+                </div>
+                <p>{{ especie.rango_geografico }}</p>
+            </div>
+            
+            <div class="section-details">
+                <div class="detail-section-title">
+                    <!-- Shield icon -->
+                    <svg class="detail-section-icon" viewBox="0 0 24 24" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <h4>Recomendaciones de Seguridad</h4>
+                </div>
+                <p>{{ especie.recomendaciones_seguridad }}</p>
+            </div>
+            
+            <div class="section-details">
+                <div class="detail-section-title">
+                    <!-- Activity / Pulse icon -->
+                    <svg class="detail-section-icon" viewBox="0 0 24 24" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <h4>Síntomas de Mordedura</h4>
+                </div>
+                <p>{{ especie.sintomas_mordedura|default:"No especificado." }}</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
