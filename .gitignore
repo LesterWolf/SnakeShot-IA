@@ -1,6 +1,6 @@
 # Datos pesados y modelos entrenados
 dataset/
-ia_models/
+#ia_models/
 
 # Entorno
 venv/
